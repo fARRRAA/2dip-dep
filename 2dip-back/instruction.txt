@@ -1,0 +1,38 @@
+- Установить pg admin (postgresql на пк)
+- Создать БД через pg admin и запомнить ее название
+- Получать username, password postgresql
+- Обновить данные в env
+DATABASE_URL=postgresql://postgres:123456@localhost:5432/red-video?schema=public
+
+postgres - твой юзернейм postgresql
+123456 - твой пароль postgresql
+localhost - не меняется
+5432 - дефолтный порт, иногда может меняться
+auth-mk - название твое базы
+
+- Получить google recaptcha v2
+	Перейти на сайт https://www.google.com/recaptcha/admin/create
+	Зарегистрировать сайт
+	Получить ключи
+	Вставить их в env RECATCHA_SITE_KEY на фронте, RECAPTCHA_SECRET_KEY на бэке
+
+- Настроить Gmail SMTP
+	1. Включить двухфакторную аутентификацию в Google аккаунте
+	2. Создать пароль приложения:
+		- Перейти в настройки Google аккаунта
+		- Безопасность → Пароли приложений
+		- Создать новый пароль для приложения
+		- Выбрать "Почта" и устройство
+	3. Добавить в .env файл:
+		GMAIL_EMAIL=your-email@gmail.com
+		GMAIL_APP_PASSWORD=your-16-character-app-password
+		APP_NAME=Mediafy
+
+Не забыть сделать
+	Если bun не установлен
+		curl -fsSL https://bun.sh/install | bash
+	bun install
+	bun prisma db push
+
+Наполнить бд
+	bun seed:run

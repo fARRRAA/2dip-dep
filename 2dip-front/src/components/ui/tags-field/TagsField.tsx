@@ -1,0 +1,92 @@
+import cn from 'clsx'
+import { type ChangeEvent, type KeyboardEvent, useState } from 'react'
+import { twMerge } from 'tailwind-merge'
+
+interface TagsFieldProps {
+	label: string
+	placeholder?: string
+	error?: string
+	tags: string[]
+	onTagsChange: (tags: string[]) => void
+	className?: string
+}
+
+export function TagsField({
+	label,
+	placeholder = 'Введите теги:',
+	error,
+	tags = [],
+	onTagsChange,
+	className
+}: TagsFieldProps) {
+	const [inputValue, setInputValue] = useState<string>('')
+
+	const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+		setInputValue(e.target.value)
+	}
+
+	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === ',' || e.key === 'Enter') {
+			e.preventDefault()
+			addTag(inputValue.trim())
+		} else if (e.key === 'Backspace' && inputValue === '' && tags.length > 0) {
+			e.preventDefault()
+			removeTag(tags[tags.length - 1].trim())
+		}
+	}
+
+	const addTag = (tag: string) => {
+		if (tag && !tags.includes(tag)) {
+			const newTags = [...tags, tag]
+			setInputValue('')
+			onTagsChange(newTags)
+		}
+	}
+
+	const removeTag = (tag: string) => {
+		const newTags = tags.filter(t => t !== tag)
+		onTagsChange(newTags)
+	}
+
+	return (
+		<div className={twMerge('mb-4', className)}>
+			<label>
+				<span className='block text-text-tertiary font-semibold mb-2'>{label}</span>
+				<div
+					className={cn(
+						'w-full px-3 py-2 border rounded shadow-sm flex flex-wrap gap-2 transition-colors focus-within:border-border-secondary bg-transparent',
+						error ? 'border-red-500' : 'border-border'
+					)}
+				>
+					{tags.map((tag, index) => (
+						<div
+							key={tag}
+							className='flex items-center px-2 py-1 bg-bg-secondary text-text-primary rounded'
+						>
+							<span>{tag}</span>
+							<button
+								type='button'
+								onClick={e => {
+									e.preventDefault()
+									removeTag(tag.trim())
+								}}
+								className='ml-2 text-text-tertiary hover:text-text-secondary'
+							>
+								&times;
+							</button>
+						</div>
+					))}
+					<input
+						type='text'
+						value={inputValue}
+						onChange={handleInputChange}
+						onKeyDown={handleKeyDown}
+						placeholder={placeholder}
+						className='bg-transparent outline-none flex-grow text-text-primary'
+					/>
+				</div>
+			</label>
+			{error && <p className='text-red-500 text-sm mt-1'>{error}</p>}
+		</div>
+	)
+}

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nest-backend
+    env: node
+    region: frankfurt # можно выбрать другой
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node dist/src/main.js
+    envVars:
+      - key: NODE_ENV
+        value: production

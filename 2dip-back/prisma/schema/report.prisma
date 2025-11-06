@@ -1,0 +1,65 @@
+enum ReportType {
+  VIDEO
+  USER
+}
+
+enum ReportReason {
+  SEXUAL_CONTENT
+  VIOLENT_OR_GRAPHIC_SCENES
+  HARASSMENT_OR_BULLYING
+  HARMFUL_OR_DANGEROUS_ACTIONS
+  SUICIDE_OR_SELF_HARM
+  MISINFORMATION
+  CHILD_ABUSE
+  TERRORISM_PROMOTION
+  SPAM_OR_MISLEADING
+  ILLEGAL_CONTENT
+  HATE_SPEECH
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+model Report {
+  id String @id @default(cuid())
+  
+  type ReportType
+  reason ReportReason
+  description String?
+  status ReportStatus @default(PENDING)
+  
+  // Связи с пользователями
+  reporter User @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporterId String @map("reporter_id")
+  
+  reportedUser User? @relation("ReportReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reportedUserId String? @map("reported_user_id")
+  
+  // Связь с видео (если жалоба на видео)
+  reportedVideo Video? @relation(fields: [reportedVideoId], references: [id], onDelete: Cascade)
+  reportedVideoId String? @map("reported_video_id")
+  
+  // Админ, который обработал жалобу
+  reviewedBy User? @relation("ReportReviewedBy", fields: [reviewedById], references: [id])
+  reviewedById String? @map("reviewed_by_id")
+  
+  // Дополнительная информация
+  adminNotes String? @map("admin_notes")
+  resolution String? // Решение по жалобе
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  reviewedAt DateTime? @map("reviewed_at")
+  
+  @@map("report")
+}
+
+
+
+
+
+
